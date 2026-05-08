@@ -39,13 +39,30 @@
           ゲームを終了する
         </button>
       </div>
+
+
+      <!-- <div class="flex-grow relative bg-white overflow-y-auto">
+        <template v-if="selectedGame === 'dice-game'">
+          <DiceRoller />
+        </template>
+
+        <iframe v-else 
+                :src="'/games/' + selectedGame" 
+                class="absolute inset-0 w-full h-full border-0">
+        </iframe>
+      </div> -->
+
       <div class="flex-grow relative bg-white">
         <iframe :src="'/games/' + selectedGame" 
                 class="absolute inset-0 w-full h-full border-0"></iframe>
       </div>
     </div>
   </div>
+
+  
 </template>
+
+
 
 <script setup>
 import { ref, computed } from 'vue'
@@ -54,6 +71,13 @@ const selectedGame = ref(null)
 
 // ゲームリストのデータ定義
 const gameList = [
+{
+    title: '約会大転盤',
+    file: 'dice-game.html', // 这里对应上面的 v-if 判断
+    icon: '🎲',
+    themeColor: '#ff4757',
+    desc: 'デートの行き先に迷ったら？サイコロに運命を任せてみよう。'
+  },
   {
     title: 'ナース・エール',
     file: 'nurse.html',
@@ -61,6 +85,7 @@ const gameList = [
     themeColor: '#e11d48', // 恋つづをイメージしたレッド
     desc: '「恋はつづくよどこまでも」の世界観。天堂先生から元気を貰おう。'
   },
+  
   {
     title: 'Bloom',
     file: 'bloom.html',

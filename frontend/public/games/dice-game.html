@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Date Dice</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        :root {
+            --primary: #ff4757;
+            --bg: #fdfcfb;
+            --card: #ffffff;
+            --text: #2f3542;
+        }
+
+        body, html {
+            margin: 0; padding: 0; height: 100%;
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        #app { width: 100%; max-width: 400px; padding: 20px; }
+
+        .game-card {
+            background: var(--card);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            text-align: center;
+        }
+
+        .lang-switch {
+            display: flex; justify-content: flex-end; gap: 10px;
+            margin-bottom: 20px; font-size: 14px;
+        }
+
+        .lang-btn {
+            background: none; border: none; cursor: pointer; color: #ccc;
+            transition: 0.3s; padding: 5px;
+        }
+
+        .lang-btn.active { color: var(--primary); font-weight: bold; }
+
+        .title { margin: 0 0 10px; font-size: 24px; }
+        .subtitle { color: #a4b0be; font-size: 14px; margin-bottom: 25px; }
+
+        .options-list {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        .opt-item {
+            background: #f1f2f6; padding: 12px; border-radius: 12px;
+            font-size: 14px; transition: 0.3s; border: 2px solid transparent;
+        }
+
+        .opt-item.active {
+            background: #fff0f1; border-color: var(--primary);
+            transform: scale(1.05); font-weight: bold;
+        }
+
+        .dice-box {
+            width: 70px; height: 70px; background: var(--primary);
+            color: white; border-radius: 18px; margin: 0 auto 20px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 32px; font-weight: bold;
+            box-shadow: 0 8px 20px rgba(255, 71, 87, 0.3);
+        }
+
+        .shake { animation: shake 0.1s infinite; }
+
+        @keyframes shake {
+            0% { transform: translate(2px, 1px); }
+            50% { transform: translate(-2px, -1px); }
+            100% { transform: translate(0, 0); }
+        }
+
+        .btn-roll {
+            width: 100%; padding: 15px; border-radius: 15px;
+            border: none; background: #2f3542; color: white;
+            font-size: 16px; font-weight: bold; cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-roll:disabled { background: #ced4da; }
+
+        .result-msg {
+            margin-top: 20px; padding: 15px; background: #fefae0;
+            border-radius: 12px; color: #606c38; font-weight: bold;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="game-card">
+            <div class="lang-switch">
+                <button class="lang-btn" :class="{active: lang==='zh'}" @click="lang='zh'">中文</button>
+                <span style="color:#eee">|</span>
+                <button class="lang-btn" :class="{active: lang==='ja'}" @click="lang='ja'">日本語</button>
+            </div>
+
+            <h2 class="title">{{ t.title }}</h2>
+            <p class="subtitle">{{ t.subtitle }}</p>
+
+            <div class="options-list">
+                <div v-for="(item, i) in t.dests" :key="i" 
+                     class="opt-item" :class="{active: dice === i+1}">
+                    {{ i+1 }}. {{ item }}
+                </div>
+            </div>
+
+            <div class="dice-box" :class="{shake: rolling}">
+                {{ dice || '?' }}
+            </div>
+
+            <button class="btn-roll" @click="roll" :disabled="rolling">
+                {{ rolling ? t.rolling : t.btn }}
+            </button>
+
+            <div v-if="dice && !rolling" class="result-msg">
+                {{ dice === 6 ? t.six : t.prefix + t.dests[dice-1] }}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp, ref, computed } = Vue;
+        createApp({
+            setup() {
+                const lang = ref('ja');
+                const dice = ref(null);
+                const rolling = ref(false);
+                const i18n = {
+                    zh: {
+                        title: "约会大转盘", subtitle: "掷出骰子决定下一个目的地",
+                        dests: ["青岛", "杭州", "韩国", "北海道", "神奈川", "我来决定"],
+                        btn: "点击掷骰子", rolling: "正在摇晃...",
+                        prefix: "目的地：", six: "这次让我来选吧！"
+                    },
+                    ja: {
+                        title: "デート・ダイス", subtitle: "サイコロで次の行き先を決めよう",
+                        dests: ["青島", "杭州", "韓国", "北海道", "神奈川", "俺が決めるよ"],
+                        btn: "サイコロを振る", rolling: "振り中...",
+                        prefix: "行き先は：", six: "今回は俺に決めさせてね！"
+                    }
+                };
+                const t = computed(() => i18n[lang.value]);
+                const roll = () => {
+                    rolling.value = true; dice.value = null;
+                    setTimeout(() => {
+                        dice.value = Math.floor(Math.random() * 6) + 1;
+                        rolling.value = false;
+                    }, 800);
+                };
+                return { lang, t, dice, rolling, roll };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>
