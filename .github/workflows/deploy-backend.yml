@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: |
           cd backend
-          npm install --production # 生产环境只安装运行必须的包，减小 ZIP 体积
+          npm install # 生产环境只安装运行必须的包，减小 ZIP 体积
 
       - name: Zip artifact
         run: |
