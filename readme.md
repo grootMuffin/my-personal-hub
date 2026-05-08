@@ -119,3 +119,7 @@ my-personal-hub/
       |                                       |
 [Vue.js 静态文件]                         [Golang API]
 (托管在 S3/Cloudflare Pages)             (托管在 Lambda / EC2 / Render)
+
+git add .
+git commit -m "feat: auto deploy backend"
+git push
