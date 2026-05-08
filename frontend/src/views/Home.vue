@@ -66,7 +66,7 @@ const activities = [
     date: '2026-05-16',
     location: 'JAMSTEC 横須賀本部',
     tags: ['Event', 'Marine', 'Technology'],
-    image: 'https://groot-portfolio-bucket.s3.ap-northeast-1.amazonaws.com/uploads/1778216030826-yokosuka_img_04.jpg',
+    image: 'https://groot-portfolio-bucket.s3.ap-northeast-1.amazonaws.com/uploads/yokosuka_img_04.jpg',
     description: '海洋科学技術の最前線を視察。地球環境観測や深海探査技術に触れ、自作の環境検知デバイスを海洋データ統合へ応用するためのインスピレーションを得ました。'
   },
   {
@@ -74,7 +74,7 @@ const activities = [
     date: '2026-03',
     location: '横浜 根岸湾エリア',
     tags: ['Eco', 'Volunteer'],
-    image: 'https://groot-portfolio-bucket.s3.ap-northeast-1.amazonaws.com/uploads/1778216152599-DSC05123.jpg',
+    image: 'https://groot-portfolio-bucket.s3.ap-northeast-1.amazonaws.com/uploads/1778225496012-DSC05123.jpg',
     description: '地域の環境団体と共にプラスチックゴミの回収活動に参加。海洋汚染の現状をデータではなく肌で感じる機会となりました。'
   },
   {
@@ -82,7 +82,7 @@ const activities = [
     date: '2026-Present',
     location: 'Yokohama Lab',
     tags: ['Business', 'Hardware'],
-    image: 'https://groot-portfolio-bucket.s3.ap-northeast-1.amazonaws.com/uploads/1778215871002-environmental-monitoring-com.webp',
+    image: 'https://groot-portfolio-bucket.s3.ap-northeast-1.amazonaws.com/uploads/environmental-monitoring-com.webp',
     description: 'SREの知見を活かし、安価で高精度な環境検知デバイスを開発中。クラウド統合によるリアルタイム可視化を目指しています。'
   }
 ]
