@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>🍑 二人のラッキーパンツ占い 🍑</title>
+    <style>
+        body {
+            margin: 0; font-family: 'Helvetica Neue', sans-serif;
+            background: #fff; display: flex; align-items: center; justify-content: center;
+            height: 100vh; overflow: hidden; transition: background 1s ease;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            text-align: center; max-width: 450px; width: 90%; z-index: 10;
+        }
+
+        .peach { font-size: 80px; display: inline-block; animation: jelly 2s infinite; margin-bottom: 10px; }
+        @keyframes jelly {
+            0%, 100% { transform: scale(1, 1); }
+            30% { transform: scale(1.25, 0.75); }
+            50% { transform: scale(0.75, 1.25); }
+        }
+
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 30px; }
+        button {
+            padding: 15px; border: 2px solid #ffb7c5; border-radius: 15px;
+            background: white; color: #ff4d7d; font-weight: bold; cursor: pointer;
+            transition: all 0.3s;
+        }
+        button:hover { background: #ffb7c5; color: white; transform: translateY(-5px); }
+
+        #loader { display: none; font-size: 20px; color: #ff4d7d; margin: 20px 0; }
+        #result-display { display: none; }
+        .color-name { font-size: 40px; font-weight: 900; margin: 10px 0; letter-spacing: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="card" id="card">
+    <div class="peach" id="main-emoji">🍑</div>
+    <h1 id="title">今の気分は？</h1>
+    
+    <div class="btn-group" id="btn-group">
+        <button onclick="startLottery('1')">ボーちゃん元気！</button>
+        <button onclick="startLottery('2')">みさが大好き！</button>
+        <button onclick="startLottery('3')">恋に落ちてる！</button>
+        <button onclick="startLottery('4')">癒やされたい...</button>
+    </div>
+
+    <div id="loader">🩲 似合う色を探し中...</div>
+
+    <!-- ここを result-display に修正 -->
+    <div id="result-display">
+        <div class="color-name" id="res-color"></div>
+        <p id="res-msg" style="font-size: 1.2rem;"></p>
+        <button onclick="location.reload()" style="margin-top: 20px; border-color: #eee; color: #999;">もう一度占う</button>
+    </div>
+</div>
+
+<script>
+    // currentMode を定義（後でミサちゃんボタンを作るならここを切り替える）
+    let currentMode = 'ore'; 
+
+    const data = {
+        "1": { colors: ["赤", "オレンジ", "黄色"], bg: "#FFEBEE" },
+        "2": { colors: ["ネイビー", "グレー", "白"], bg: "#E3F2FD" },
+        "3": { colors: ["ピンク", "ラベンダー", "赤"], bg: "#FCE4EC" },
+        "4": { colors: ["グリーン", "ネイビー", "白"], bg: "#E8F5E9" }
+    };
+
+    const details = {
+        "赤": { 
+            hex: "#ff1744", 
+            ore: "もう我慢の限界...。今日はミサちゃんを逃さないから。覚悟して？❤️", 
+            misa: "今の彼は本能がむき出し...。ミサちゃん、強引なのが好きでしょ？彼に全部委ねてみて。✨",
+            isSpecial: true 
+        },
+        "オレンジ": { ore: "元気が出るオレンジ。美味しいものを食べよう！🍊", hex: "#FFAB40", misa: "彼は今元気いっぱい！" },
+        "黄色": { ore: "ハッピーな黄色。新しいチャンスが来るよ！💛", hex: "#FFD740", misa: "彼に幸運が訪れる予感！" },
+        "ピンク": { ore: "みさとの仲がもっと深まる魔法の色。💖", hex: "#FF4081", misa: "彼、もっとミサちゃんと仲良くなりたいみたい。" },
+        "白": { ore: "真っ白な気持ちでリセット。深呼吸して。🤍", hex: "#FFFFFF", misa: "彼は今、とてもピュアな気持ちだよ。" },
+        "グレー": { ore: "落ち着いたグレー。今日はマイペースが一番。🩶", hex: "#9E9E9E", misa: "今日は彼をゆっくりさせてあげて。" },
+        "ネイビー": { ore: "デキる男のネイビー。睡眠もしっかりね。💙", hex: "#303F9F", misa: "キリッとした彼も素敵！" },
+        "ラベンダー": { ore: "癒やしの紫。みさが優しく包んでくれるよ。💜", hex: "#E1BEE7", misa: "彼をたくさん癒やしてあげてね。" },
+        "黒": { ore: "クールな黒。日本で一番モテる自信を持って！🖤", hex: "#212121", misa: "今日の彼は最高にクール！" },
+        "グリーン": { ore: "リラックスの緑。遠くの山を見て目を休めて。💚", hex: "#4CAF50", misa: "彼と一緒にのんびり過ごそう。" }
+    };
+
+    function startLottery(mood) {
+        document.getElementById('title').style.display = 'none';
+        document.getElementById('btn-group').style.display = 'none';
+        document.getElementById('loader').style.display = 'block';
+
+        setTimeout(() => {
+            const pool = data[mood].colors;
+            const color = pool[Math.floor(Math.random() * pool.length)];
+            showResult(color);
+        }, 1500);
+    }
+
+    function showResult(color) {
+        const item = details[color];
+        const resultArea = document.getElementById('result-display');
+        const bg = document.body;
+        
+        document.getElementById('loader').style.display = 'none';
+        resultArea.style.display = 'block';
+        
+        const colorEl = document.getElementById('res-color');
+        colorEl.innerText = color;
+        colorEl.style.color = item.hex;
+        
+        // currentMode が 'ore' か 'misa' かでメッセージを出し分け
+        document.getElementById('res-msg').innerText = item[currentMode];
+        
+        bg.style.background = item.hex;
+
+        // 赤のスペシャル演出
+        if (item.isSpecial) {
+            resultArea.animate([
+                { transform: 'scale(1)', filter: 'brightness(1)' },
+                { transform: 'scale(1.05)', filter: 'brightness(1.3)' },
+                { transform: 'scale(1)', filter: 'brightness(1)' }
+            ], { duration: 500, iterations: 3 });
+
+            const splash = document.createElement('div');
+            splash.style.position = 'fixed';
+            splash.style.top = '0'; splash.style.left = '0';
+            splash.style.width = '100vw'; splash.style.height = '100vh';
+            splash.style.background = 'radial-gradient(circle, white 0%, transparent 70%)';
+            splash.style.pointerEvents = 'none';
+            splash.style.zIndex = '5';
+            splash.style.opacity = '0';
+            document.body.appendChild(splash);
+
+            splash.animate([
+                { opacity: 0, transform: 'scale(0.5)' },
+                { opacity: 0.8, transform: 'scale(1.5)' },
+                { opacity: 0, transform: 'scale(2)' }
+            ], { duration: 1000, easing: 'ease-out' });
+
+            document.getElementById('main-emoji').innerText = "🔥💦🌋";
+        } else {
+            document.getElementById('main-emoji').innerText = "✨🩲✨";
+        }
+    }
+</script>
+</body>
+</html>

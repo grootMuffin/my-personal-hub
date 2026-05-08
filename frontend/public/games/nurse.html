@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏥 天堂先生の特別往診 / 天堂医生的特别门诊 🌹</title>
+    <style>
+        body {
+            margin: 0; font-family: 'Hiragino Kaku Gothic ProN', 'Microsoft YaHei', sans-serif;
+            background: #f7f9fc; display: flex; align-items: center; justify-content: center;
+            min-height: 100vh; transition: background 0.8s ease;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.98);
+            padding: 30px; border-radius: 30px; box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            text-align: center; max-width: 420px; width: 90%; position: relative;
+        }
+        
+        /* 语言切换按钮 */
+        .lang-switch {
+            position: absolute; top: 20px; right: 20px;
+            background: #eee; border: none; padding: 5px 12px;
+            border-radius: 15px; cursor: pointer; font-size: 12px; font-weight: bold;
+        }
+
+        .stethescope { font-size: 50px; margin-bottom: 10px; display: inline-block; }
+        h1 { color: #d32f2f; font-size: 1.4rem; margin-bottom: 5px; }
+        .subtitle { color: #666; font-size: 0.85rem; margin-bottom: 25px; }
+
+        .mood-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+        .mood-btn {
+            padding: 15px 10px; border: 2px solid #eee; border-radius: 15px;
+            background: white; cursor: pointer; transition: all 0.3s; font-weight: bold;
+        }
+        .mood-btn:hover { border-color: #ff80ab; background: #fff8fa; transform: translateY(-3px); }
+
+        #result { display: none; animation: slideUp 0.5s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .quote-box {
+            background: #fff0f3; padding: 20px; border-radius: 20px;
+            margin: 20px 0; border-left: 5px solid #d32f2f;
+        }
+        .quote-text { font-size: 1.2rem; font-weight: bold; color: #333; line-height: 1.4; }
+        .comment { font-size: 0.95rem; color: #555; margin-top: 10px; }
+        
+        .action-btn { background: #d32f2f; color: white; border: none; padding: 12px 25px; border-radius: 25px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <!-- 语言切换按钮 -->
+    <button class="lang-switch" id="langBtn" onclick="toggleLang()">中文 / JP</button>
+
+    <div id="setup">
+        <div class="stethescope">🩺</div>
+        <h1 id="mainTitle">天堂先生の特別往診</h1>
+        <p id="subTitle" class="subtitle">勇者ナースさん、今のご気分は？</p>
+        
+        <div class="mood-grid">
+            <button class="mood-btn" onclick="diagnose('tired')" id="m1">😩 もうヘトヘト...</button>
+            <button class="mood-btn" onclick="diagnose('nervous')" id="m2">😰 ミスして落ち込み</button>
+            <button class="mood-btn" onclick="diagnose('fighting')" id="m3">🔥 まだまだ戦える！</button>
+            <button class="mood-btn" onclick="diagnose('love')" id="m4">🥰 癒やされたい</button>
+        </div>
+    </div>
+
+    <div id="result">
+        <div id="res-emoji" style="font-size: 60px;"></div>
+        <div class="quote-box">
+            <div id="res-quote" class="quote-text"></div>
+            <div id="res-comment" class="comment"></div>
+        </div>
+        <button class="action-btn" onclick="location.reload()" id="backBtn">戻る</button>
+    </div>
+</div>
+
+<script>
+    let currentLang = 'jp'; // 默认日语
+
+    const textDict = {
+        jp: {
+            title: "天堂先生の特別往診", subtitle: "勇者ナースさん、今のご気分は？",
+            m1: "😩 もうヘトヘト...", m2: "😰 ミスして落ち込み", m3: "🔥 まだまだ戦える！", m4: "🥰 癒やされたい",
+            back: "往診終了"
+        },
+        zh: {
+            title: "天堂医生的特别门诊", subtitle: "护士勇者，你现在的心情是？",
+            m1: "😩 已经筋疲力尽...", m2: "😰 因为失误而沮丧", m3: "🔥 还能继续战斗！", m4: "🥰 想要被治愈",
+            back: "结束门诊"
+        }
+    };
+
+    const database = {
+        'tired': [
+            { quote: {jp: "「寝るな、と言ったのは私だ。」", zh: "「不是说了不准睡吗。」"}, comment: {jp: "休憩はナースの義務です。しっかり休みなさい。🏥", zh: "休息是护士的义务。给我好好去休息。🏥"}, emoji: "☕" },
+            { quote: {jp: "「これは治療だ。」", zh: "「这是治疗。」"}, comment: {jp: "甘いもので糖分補给。疲れを溜めるな。🍫", zh: "补充点糖分。不要把疲劳堆积起来。🍫"}, emoji: "🍦" }
+        ],
+        'nervous': [
+            { quote: {jp: "「お前は、勇者だろ。」", zh: "「你不是，勇者吗。」"}, comment: {jp: "一度のミスで止まるな。前を向け。⚔️", zh: "不要因为一次失误就停滞不前。抬起头。⚔️"}, emoji: "🛡️" }
+        ],
+        'fighting': [
+            { quote: {jp: "「勝手にいなくなるな。」", zh: "「不准擅自离开。」"}, comment: {jp: "お前がいないと現場が回らん。しっかりやれ。🔥", zh: "没有你这里就没法运作。给我好好干。🔥"}, emoji: "💪" }
+        ],
+        'love': [
+            { quote: {jp: "「お前が…好きだ。」", zh: "「我喜欢...你。」"}, comment: {jp: "フン、一度しか言わんぞ。よく頑張ったな。🌹", zh: "哼，我只说一遍。今天辛苦了。🌹"}, emoji: "💖" }
+        ]
+    };
+
+    function toggleLang() {
+        currentLang = currentLang === 'jp' ? 'zh' : 'jp';
+        updateUI();
+    }
+
+    function updateUI() {
+        const d = textDict[currentLang];
+        document.getElementById('mainTitle').innerText = d.title;
+        document.getElementById('subTitle').innerText = d.subtitle;
+        document.getElementById('m1').innerText = d.m1;
+        document.getElementById('m2').innerText = d.m2;
+        document.getElementById('m3').innerText = d.m3;
+        document.getElementById('m4').innerText = d.m4;
+        document.getElementById('backBtn').innerText = d.back;
+    }
+
+    function diagnose(mood) {
+        document.getElementById('setup').style.display = 'none';
+        const options = database[mood];
+        const res = options[Math.floor(Math.random() * options.length)];
+        
+        document.getElementById('res-emoji').innerText = res.emoji;
+        document.getElementById('res-quote').innerText = res.quote[currentLang];
+        document.getElementById('res-comment').innerText = res.comment[currentLang];
+        
+        document.getElementById('result').style.display = 'block';
+        
+        const colors = { 'tired': '#e8f5e9', 'nervous': '#fff3e0', 'fighting': '#ffebee', 'love': '#fce4ec' };
+        document.body.style.background = colors[mood];
+    }
+</script>
+</body>
+</html>

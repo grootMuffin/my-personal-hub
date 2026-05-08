@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloom - 繊細なリズムの学習</title>
+    <style>
+        :root {
+            --bg-color: #fffafa; /* スノーホワイト */
+            --petal-light: #ffebf0; /* 花弁の淡いピンク */
+            --petal-medium: #ffb7c5; /* 桜色 */
+            --petal-deep: #ff4d7d; /* 鮮やかな深紅 */
+            --gold: #ffd700; /* 成功の輝き */
+            --mistake: #b0c4de; /* 違和感を表す冷色 */
+            --text-color: #5d4037;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            color: var(--text-color);
+        }
+
+        /* UIパネル */
+        #ui-panel {
+            position: absolute;
+            top: 40px;
+            width: 85%;
+            max-width: 450px;
+            text-align: center;
+            z-index: 10;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 20px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        h1 { font-size: 1.2rem; margin-bottom: 15px; letter-spacing: 0.1em; }
+
+        #message {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--petal-deep);
+            height: 24px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .meter-container {
+            width: 100%;
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        #meter-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--petal-medium), var(--petal-deep));
+            transition: width 0.5s ease-out;
+        }
+
+        #status-info {
+            font-size: 0.8rem;
+            color: #888;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* アートキャンバス（花苞のメタファー） */
+        #canvas-container {
+            position: relative;
+            width: 380px;
+            height: 380px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #art-bloom {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, var(--petal-light) 0%, var(--petal-medium) 50%, #ffffff 100%);
+            border-radius: 50%;
+            filter: blur(2px);
+            box-shadow: inset 0 0 60px rgba(255,182,193,0.4);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        #art-bloom:active { transform: scale(0.98); }
+
+        /* 波紋エフェクト */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            border: 1px solid;
+            animation: ripple-ani 1.2s ease-out forwards;
+        }
+
+        @keyframes ripple-ani {
+            0% { width: 0; height: 0; opacity: 1; border-width: 2px; }
+            100% { width: 150px; height: 150px; opacity: 0; border-width: 1px; }
+        }
+
+        /* クリア時の演出 */
+        .cleared #art-bloom {
+            animation: bloom-active 2s infinite alternate;
+        }
+
+        @keyframes bloom-active {
+            0% { box-shadow: 0 0 30px var(--petal-deep), inset 0 0 20px white; filter: contrast(1.1); }
+            100% { box-shadow: 0 0 60px var(--gold), inset 0 0 40px var(--petal-light); transform: scale(1.05); filter: contrast(1.2); }
+        }
+    </style>
+</head>
+<body id="main-body">
+
+<div id="ui-panel">
+    <h1>心と身体の対話</h1>
+    <div id="message">外側からゆっくりと、温めるように始めてください。</div>
+    <div class="meter-container"><div id="meter-fill"></div></div>
+    <div id="status-info">
+        <span id="zone-name">エリア: 未探索</span>
+        <span id="rhythm-stat">リズム: --</span>
+    </div>
+</div>
+
+<div id="canvas-container">
+    <div id="art-bloom"></div>
+</div>
+
+<script>
+    let score = 0;
+    let lastClickTime = 0;
+    let isFinished = false;
+
+    // 学習ロジック設定
+    const config = {
+        zones: [
+            { threshold: 0.75, name: '周辺エリア', minScore: 0, bonus: 1, targetInterval: 0.8 },
+            { threshold: 0.45, name: '準備エリア', minScore: 30, bonus: 2, targetInterval: 0.6 },
+            { threshold: 0.20, name: '感度上昇エリア', minScore: 65, bonus: 3, targetInterval: 0.4 },
+            { threshold: 0.00, name: 'コアポイント', minScore: 85, bonus: 5, targetInterval: 0.3 }
+        ],
+        messages: {
+            step: "良いリズムです。そのまま少しずつ深めて。",
+            fast: "少し急ぎすぎかもしれません。優しさを忘れないで。",
+            slow: "感覚を繋ぎ止めるように、一定のテンポで。",
+            locked: "まだ準備ができていません。まずは周囲から優しく。",
+            perfect: "素晴らしい。彼女の鼓動と重なっています。",
+            success: "心と身体が完全に開かれました。"
+        }
+    };
+
+    const bloom = document.getElementById('art-bloom');
+    const meter = document.getElementById('meter-fill');
+    const msgBox = document.getElementById('message');
+    const zoneBox = document.getElementById('zone-name');
+    const rhythmBox = document.getElementById('rhythm-stat');
+
+    bloom.addEventListener('mousedown', function(e) {
+        if (isFinished) return;
+
+        const now = Date.now();
+        const interval = (now - lastClickTime) / 1000;
+        lastClickTime = now;
+
+        // 中心からの距離計算
+        const rect = bloom.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const dist = Math.sqrt(Math.pow(e.clientX - centerX, 2) + Math.pow(e.clientY - centerY, 2));
+        const relDist = dist / (rect.width / 2);
+
+        // 現在のエリア判定
+        let currentZone = config.zones.find(z => relDist >= z.threshold);
+
+        // 判定ロジック
+        let rippleColor = 'var(--petal-medium)';
+        
+        if (score < currentZone.minScore) {
+            // 段階を飛ばした場合
+            score = Math.max(0, score - 5);
+            msgBox.textContent = config.messages.locked;
+            rippleColor = 'var(--mistake)';
+        } else {
+            zoneBox.textContent = `エリア: ${currentZone.name}`;
+            
+            const diff = Math.abs(interval - currentZone.targetInterval);
+            
+            if (interval < 0.2) {
+                score = Math.max(0, score - 2);
+                msgBox.textContent = config.messages.fast;
+                rhythmBox.textContent = "リズム: 速すぎる";
+            } else if (diff < 0.15) {
+                score += 3 * currentZone.bonus;
+                msgBox.textContent = config.messages.perfect;
+                rhythmBox.textContent = "リズム: 完璧";
+                rippleColor = 'var(--gold)';
+            } else {
+                score += 1;
+                msgBox.textContent = config.messages.step;
+                rhythmBox.textContent = "リズム: 良好";
+            }
+        }
+
+        // UI更新
+        score = Math.min(100, score);
+        meter.style.width = score + "%";
+        createRipple(e.clientX, e.clientY, rippleColor);
+
+        // クリア判定
+        if (score >= 100) {
+            isFinished = true;
+            msgBox.textContent = config.messages.success;
+            document.body.classList.add('cleared');
+        }
+    });
+
+    function createRipple(x, y, color) {
+        const ripple = document.createElement('div');
+        ripple.className = 'ripple';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        ripple.style.borderColor = color;
+        document.getElementById('canvas-container').appendChild(ripple);
+        setTimeout(() => ripple.remove(), 1200);
+    }
+</script>
+</body>
+</html>
